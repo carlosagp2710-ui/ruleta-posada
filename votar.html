@@ -46,14 +46,15 @@ function render(){
   res.textContent='';q.textContent=String(cur.q||'').slice(0,200);
   if(built!==cur.r){built=cur.r;b.textContent='';(Array.isArray(cur.players)?cur.players:[]).slice(0,60).forEach(n=>{n=String(n).slice(0,40);const x=document.createElement('button');x.type='button';x.textContent=n;x.addEventListener('click',()=>vote(n));b.append(x)})}
   [...b.children].forEach(x=>x.classList.toggle('me',x.textContent===pick));
-  st.textContent=pick?'Votaste por '+pick+'. Puedes cambiarlo hasta que lo revelen.':'Toca a quien votas:';
+  const t=cur.until?Math.max(0,Math.ceil((cur.until-Date.now())/1000)):null;
+  st.textContent=(pick?'Votaste por '+pick+'. Puedes cambiarlo.':'Toca a quien votas.')+(t!==null?' Quedan '+t+' s':'');
 }
 let mq=null;
 function vote(n){if(!cur)return;pick=n;try{sessionStorage.setItem('rp-'+cur.r,n)}catch(e){}render();
   try{mq.publish(T+'/vote',JSON.stringify({k:'vote',r:cur.r,pick:n,d:dev}),{qos:1})}catch(e){$('st').textContent='No se mandó tu voto. Toca otra vez.'}}
 function handle(m){
   if(!m||typeof m!=='object')return;
-  if(m.k==='open'&&typeof m.r==='string'){if(!cur||cur.r!==m.r){cur=m;last=null;try{pick=sessionStorage.getItem('rp-'+m.r)}catch(e){pick=null}}}
+  if(m.k==='open'&&typeof m.r==='string'){if(!cur||cur.r!==m.r){cur=m;cur.until=Date.now()+Math.min(60,Math.max(1,+m.dur||10))*1000;last=null;try{pick=sessionStorage.getItem('rp-'+m.r)}catch(e){pick=null}}}
   else if(m.k==='close'){cur=null;pick=null;last=typeof m.res==='string'?m.res.slice(0,120):null}
 }
 try{
@@ -61,6 +62,7 @@ try{
   mq.on('connect',()=>{live=true;mq.subscribe(T+'/state',{qos:1});render()});
   mq.on('offline',()=>{live=false;if(!cur)$('st').textContent='Reconectando…'});
   mq.on('message',(tp,buf)=>{try{handle(JSON.parse(buf.toString()))}catch(x){}render()});
+setInterval(()=>{if(cur)render()},500);
 }catch(e){$('st').textContent='No se pudo conectar. Revisa tu internet y recarga.'}
 }
 </script>
