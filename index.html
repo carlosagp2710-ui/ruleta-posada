@@ -26,7 +26,11 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,svg:focus-visibl
 
 header{text-align:center;padding:4px 16px 0}
 h1{font:clamp(32px,4.4vw,56px)/1.05 'Lilita One',sans-serif;margin:0;color:var(--ama);text-shadow:0 4px 0 #8a0a4a}
-header p{margin:4px 0 0;font-weight:800;opacity:.85}
+header p{margin:0;font-weight:800}
+.turn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.turn p{font:clamp(20px,2.2vw,30px) 'Lilita One';background:#ffffff14;border-radius:999px;padding:.15em .9em}
+.turn b{color:var(--ama)}
+.tb{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff2a;background:#ffffff10;color:var(--ink);font:28px/1 'Lilita One'}
 
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);gap:clamp(18px,3vw,56px);align-items:center;width:100%;max-width:1500px;margin:0 auto;padding:10px clamp(16px,3vw,40px) 26px}
 .stage{display:grid;place-items:center;padding:5% 4% 4%}
@@ -126,7 +130,7 @@ body.phone #phone{display:block}
 <div class="picado" id="picado" aria-hidden="true"></div>
 <header>
   <h1>Ruleta de la posada</h1>
-  <p>Jala la palanca o aplasta el botón. Lo que salga, se cumple.</p>
+  <div class="turn"><button class="tb" id="tprev" aria-label="Turno anterior">‹</button><p>Turno de <b id="turnn"></b></p><button class="tb" id="tnext" aria-label="Siguiente turno">›</button></div>
 </header>
 
 <main>
@@ -173,7 +177,7 @@ body.phone #phone{display:block}
     <div class="kick" id="rk"></div>
     <div class="q" id="rq"></div>
     <div class="secs" id="rs"></div>
-    <div class="pair" id="pair" hidden><small>Les toca a</small><span id="pairn"></span></div>
+    <div class="pair" id="pair" hidden><small>Le toca a la pareja en turno</small><span id="pairn"></span></div>
     <div id="vp" hidden><div class="vtop"><div class="qr" id="qr2"></div><span id="vt" class="vt">40</span><span id="live">Voten desde el cel o toquen un nombre</span></div><div class="chips" id="chips"></div><p class="nonames" id="nonames" hidden>Agrega los nombres de todos en "Editar retos" para votar aquí.</p></div>
     <div class="acts">
       <button class="big" id="vbtn">Votar en la tele</button>
@@ -397,22 +401,17 @@ function show(i){
   nxt.textContent='Siguiente';
   tally={};hist=[];vp.hidden=true;
   ui(sl.type==='vote'?['vbtn']:[]);
-  res.classList.add('on');if(sl.type==='vote'){sWin();confetti()}else sClunk();
+  res.classList.add('on');sWin();confetti();
   $('pair').hidden=true;
-  if(sl.type==='vote')$('vbtn').focus();else drawPair();
+  if(sl.type==='vote')$('vbtn').focus();else showPair();
 }
-let pairDeck=[];
+let turn=0;try{turn=+localStorage.getItem('rp-turn')||0}catch(e){}
 function couples(){return (cfg.couples??DEF_COUPLES).split('\n').map(t=>t.trim()).filter(Boolean)}
-function drawPair(){
-  const cs=couples();if(!cs.length){phase='done';nxt.focus();return}
-  if(!pairDeck.length)pairDeck=shuffle(cs.slice());const win=pairDeck.pop();
-  phase='drum';ui([]);nxt.style.display='none';const box=$('pair'),nm=$('pairn');box.hidden=false;box.classList.remove('land');
-  const total=reduce?600:3200,t0=performance.now();let last=0,k=Math.floor(Math.random()*cs.length);
-  setTimeout(()=>sDrum(total/1000),250);
-  const step=now=>{const el=now-t0;if(el>=total){nm.textContent=win;box.classList.add('land');phase='done';nxt.style.display='';confetti();nxt.focus();return}
-    const gap=60+260*Math.pow(el/total,2);if(now-last>=gap){last=now;k=(k+1)%cs.length;nm.textContent=cs[k]}requestAnimationFrame(step)};
-  requestAnimationFrame(step);
-}
+function curCouple(){const cs=couples();return cs.length?cs[mod(turn,cs.length)]:''}
+function showTurn(){$('turnn').textContent=curCouple()||'todos'}
+function setTurn(n){turn=n;try{localStorage.setItem('rp-turn',turn)}catch(e){}showTurn()}
+$('tprev').addEventListener('click',()=>setTurn(turn-1));$('tnext').addEventListener('click',()=>setTurn(turn+1));
+function showPair(){const c=curCouple();if(c){$('pairn').textContent=c;$('pair').hidden=false;$('pair').classList.add('land')}phase='done';nxt.focus()}
 const VOTE_SECS=40;let vtimer=0;
 const vp=$('vp'),chips=$('chips');let tally={},hist=[];
 function ui(show){['vbtn','rev','undo','cnt'].forEach(id=>$(id).style.display=show.includes(id)?'':'none')}
@@ -450,7 +449,7 @@ function count(){
   step();
 }
 function close(){
-  clearTimeout(timer);clearInterval(vtimer);res.classList.remove('on');$('pair').hidden=true;nxt.style.display='';if(roundId)tvClose();
+  clearTimeout(timer);clearInterval(vtimer);res.classList.remove('on');$('pair').hidden=true;$('pair').classList.remove('land');nxt.style.display='';setTurn(turn+1);if(roundId)tvClose();
   const sl=slots[cur];
   if(sl&&sl.type==='vote'){used.add(sl.q);const v=nextVote();slots[cur]={type:'vote',q:v.q,s:v.s,c:sl.c};stats();draw()}
   phase='';go.focus();
@@ -478,7 +477,7 @@ function openEd(){if(spinning)return;$('votes').value=cfg.votes;$('shots').value
 function closeEd(){ed.classList.remove('on');$('edit').focus()}
 $('edit').addEventListener('click',openEd);
 $('edCancel').addEventListener('click',closeEd);
-$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim(),couples:$('couples').value.trim()};save();used.clear();build();closeEd()});
+$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim(),couples:$('couples').value.trim()};save();used.clear();build();showTurn();closeEd()});
 $('edReset').addEventListener('click',()=>{$('votes').value=DEF_VOTES;$('shots').value=DEF_SHOTS;$('shotText').value=DEF_SHOT_TEXT});
 
 /* otros controles */
@@ -517,7 +516,7 @@ $('qurl').textContent=VOTE_URL.replace(/^https?:\/\//,'');
 function makeQR(el,px){try{if(window.QRCode){el.textContent='';new QRCode(el,{text:VOTE_URL,width:px,height:px,colorDark:'#1a0a1c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}}catch(e){}}
 addEventListener('load',()=>{makeQR($('qr'),240);makeQR($('qr2'),240)});
 
-build();
+build();showTurn();
 }
 </script>
 </body>
