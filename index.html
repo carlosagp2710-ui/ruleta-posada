@@ -169,7 +169,7 @@ body.phone #phone{display:block}
     <div class="kick" id="rk"></div>
     <div class="q" id="rq"></div>
     <div class="secs" id="rs"></div>
-    <div id="vp" hidden><div class="vtop"><div class="qr" id="qr2"></div><span id="vt" class="vt">10</span><span id="live">Voten desde el cel o toquen un nombre</span></div><div class="chips" id="chips"></div><p class="nonames" id="nonames" hidden>Agrega los nombres de todos en "Editar retos" para votar aquí.</p></div>
+    <div id="vp" hidden><div class="vtop"><div class="qr" id="qr2"></div><span id="vt" class="vt">40</span><span id="live">Voten desde el cel o toquen un nombre</span></div><div class="chips" id="chips"></div><p class="nonames" id="nonames" hidden>Agrega los nombres de todos en "Editar retos" para votar aquí.</p></div>
     <div class="acts">
       <button class="big" id="vbtn">Votar en la tele</button>
       <button class="big" id="rev">Revelar al más votado</button>
@@ -385,7 +385,7 @@ function show(i){
   res.classList.add('on');sWin();confetti();
   if(sl.type==='vote')$('vbtn').focus();else{phase='done';nxt.focus()}
 }
-const VOTE_SECS=10;let vtimer=0;
+const VOTE_SECS=40;let vtimer=0;
 const vp=$('vp'),chips=$('chips');let tally={},hist=[];
 function ui(show){['vbtn','rev','undo','cnt'].forEach(id=>$(id).style.display=show.includes(id)?'':'none')}
 function players(){return (cfg.players??DEF_PLAYERS).split('\n').map(t=>t.trim()).filter(Boolean)}
