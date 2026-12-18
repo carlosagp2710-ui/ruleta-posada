@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruleta de la posada</title>
+<meta name="description" content="Ruleta de retos para una posada navideña, pensada para proyectarse en pantalla grande. Se gira con un botón rojo de arcade o jalando una palanca de tragamonedas, con sonidos, luces y confeti. Cada casilla es una votación de quién es más probable, o un shot en parejas, con cuenta regresiva de segundos. Estilo papel picado mexicano, juego de fiesta para beber.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0a1c;--ink:#fff6e8;--rosa:#e5097f;--ama:#ffc20e;--tur:#00b3a4;--nar:#ff6b1a;--mor:#7b3fe4;--ver:#2bb24c;--panel:#2b0f2c}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(circle at 38% 58%,#3d0f35 0,#1a0a1c 62%) fixed,var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible,svg:focus-visible{outline:4px solid var(--ama);outline-offset:4px}
+
+/* papel picado */
+.picado{display:flex;justify-content:center;gap:5px;padding:0 6px;position:relative;height:clamp(54px,9vh,92px);overflow:hidden}
+.picado::before{content:"";position:absolute;left:0;right:0;top:5px;height:3px;background:#f5e4c4;opacity:.7}
+.flag{flex:1;max-width:104px;margin-top:6px;background:var(--c);transform-origin:top center;animation:swing 3.2s ease-in-out infinite alternate;
+ clip-path:polygon(0 0,100% 0,100% 80%,90% 100%,80% 80%,70% 100%,60% 80%,50% 100%,40% 80%,30% 100%,20% 80%,10% 100%,0 80%);
+ -webkit-mask:radial-gradient(circle,#0000 3.5px,#000 4.5px) 4px 10px/16px 16px;mask:radial-gradient(circle,#0000 3.5px,#000 4.5px) 4px 10px/16px 16px}
+.flag:nth-child(odd){animation-delay:-1.6s}
+@keyframes swing{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+
+header{text-align:center;padding:4px 16px 0}
+h1{font:clamp(32px,4.4vw,56px)/1.05 'Lilita One',sans-serif;margin:0;color:var(--ama);text-shadow:0 4px 0 #8a0a4a}
+header p{margin:4px 0 0;font-weight:800;opacity:.85}
+
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);gap:clamp(18px,3vw,56px);align-items:center;width:100%;max-width:1500px;margin:0 auto;padding:10px clamp(16px,3vw,40px) 26px}
+.stage{display:grid;place-items:center;padding:5% 4% 4%}
+.wheel{position:relative;width:min(64vh,100%);aspect-ratio:1}
+.rim{position:absolute;inset:-5%;border-radius:50%;background:#7a0f45;border:6px solid var(--ama);box-shadow:0 18px 40px #0009,inset 0 0 0 4px #4a0629}
+.bulb{position:absolute;width:2.6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#fff2c2;box-shadow:0 0 10px 3px #ffc20ecc;animation:blink 1.4s steps(1) infinite}
+.bulb:nth-child(even){animation-delay:-.7s}
+.chase .bulb{animation-duration:.24s}
+.chase .bulb:nth-child(even){animation-delay:-.12s}
+@keyframes blink{0%{opacity:1}50%{opacity:.25;box-shadow:none}}
+#cv{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;will-change:transform}
+.hub{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3b0,#ffc20e 45%,#d48a00);border:5px solid #fff6e8;box-shadow:0 6px 16px #0008;display:grid;place-items:center;font:clamp(14px,2.2vh,22px)/1 'Lilita One';color:#7a0f45;text-align:center}
+.ptr{position:absolute;left:50%;top:-8%;width:9%;transform:translateX(-50%);transform-origin:50% 25%;z-index:3;filter:drop-shadow(0 4px 3px #0009)}
+.ptr.flap{animation:flap .12s ease-out}
+@keyframes flap{30%{transform:translateX(-50%) rotate(-16deg)}}
+
+.console{display:flex;flex-direction:column;align-items:center;gap:14px;background:var(--panel);border-radius:28px;padding:18px 16px;border:3px solid #ffffff1a;box-shadow:inset 0 2px 0 #ffffff14,0 16px 30px #0007}
+.machine{display:flex;align-items:center;justify-content:center;gap:clamp(16px,2vw,30px)}
+.pad{width:clamp(130px,13vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a4a52,#141418 70%);display:grid;place-items:center;box-shadow:0 10px 0 #000b,inset 0 3px 8px #fff3}
+#go{width:76%;aspect-ratio:1;border-radius:50%;border:0;color:#fff;font:clamp(22px,2.4vw,32px) 'Lilita One';text-shadow:0 2px 0 #0007;
+ background:radial-gradient(circle at 35% 28%,#ff9aa2 0,#ff2a3d 24%,#c4001a 68%,#8a0012 100%);
+ box-shadow:0 12px 0 #6b000e,0 18px 18px #000a,inset 0 -6px 12px #0006;transform:translateY(-6px);transition:transform .07s,box-shadow .07s}
+#go:active,#go.down{transform:translateY(6px);box-shadow:0 2px 0 #6b000e,0 5px 6px #000a,inset 0 -4px 10px #0006}
+#go:disabled{filter:saturate(.55) brightness(.75);cursor:default}
+#lever{width:clamp(84px,8vw,112px);height:auto;touch-action:none;cursor:grab;user-select:none}
+#lever:active{cursor:grabbing}
+.label{font:20px 'Lilita One';color:var(--ama);text-align:center;margin:-6px 0 0}
+.stat{font-weight:900;font-size:18px;text-align:center}
+.stat b{color:var(--ama);font-size:26px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ghost{background:#ffffff14;color:var(--ink);border:2px solid #ffffff2a;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800;font-size:15px}
+.ghost:hover{background:#ffffff24}
+.hint{font-size:14px;opacity:.7;text-align:center;margin:0}
+
+/* resultado */
+.ov{position:fixed;inset:0;background:#0c040de0;display:none;place-items:center;z-index:20;padding:20px}
+.ov.on{display:grid}
+.card{background:var(--c);color:var(--t);border-radius:36px;padding:clamp(24px,4vw,60px);width:min(1150px,94vw);text-align:center;box-shadow:0 22px 0 #0006,0 0 0 8px #fff6e8;animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+.kick{font:clamp(26px,3.6vw,54px)/1 'Lilita One';opacity:.9}
+.q{font:clamp(38px,6.4vw,104px)/1.04 'Lilita One';margin:.25em 0 .35em;text-wrap:balance}
+.count{font:clamp(140px,26vw,380px)/.95 'Lilita One';margin:.05em 0 .1em}
+.secs{display:inline-block;background:#00000030;border-radius:999px;padding:.15em .9em;font:clamp(24px,3vw,46px) 'Lilita One'}
+.q.sm{font-size:clamp(28px,3.6vw,56px);margin:.15em 0 .2em}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:10px;margin:14px 0 0;max-height:44vh;overflow:auto;padding:4px}
+.chip{position:relative;border:0;border-radius:16px;padding:10px 16px;min-height:58px;background:#00000038;color:inherit;font:clamp(20px,1.8vw,26px) 'Lilita One';text-align:left;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.chip i{position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:#ffffff47;transition:width .25s}
+.chip span,.chip b{position:relative}
+.chip:active{transform:scale(.97)}
+.nonames{font-weight:800;margin:14px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:clamp(18px,3vw,36px)}
+.big{border:0;border-radius:999px;padding:.45em 1.2em;font:clamp(22px,2.4vw,34px) 'Lilita One';min-height:56px;background:#fff6e8;color:#2a0a14;box-shadow:0 6px 0 #0005}
+.big.alt{background:#00000033;color:inherit;box-shadow:none;border:3px solid currentColor}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #0005}
+
+/* editor */
+.ed .box{background:var(--panel);border-radius:24px;padding:24px;width:min(820px,96vw);max-height:92vh;overflow:auto;border:3px solid #ffffff1a}
+.ed h2{font:30px 'Lilita One';margin:0 0 4px;color:var(--ama)}
+.ed label{display:block;font-weight:900;margin:14px 0 6px}
+.ed textarea,.ed input{width:100%;font:16px/1.45 Nunito,sans-serif;background:#140814;color:var(--ink);border:2px solid #ffffff2a;border-radius:14px;padding:12px}
+.ed textarea{min-height:46vh;resize:vertical}
+.ed small{opacity:.75}
+.ed .acts{justify-content:flex-start;margin-top:18px}
+.ed .big{font-size:22px}
+
+/* QR y celular */
+.qrbox{display:flex;align-items:center;gap:14px;background:#ffffff10;border-radius:18px;padding:12px;width:100%}
+.qr{background:#fff;padding:8px;border-radius:12px;line-height:0;flex:none}
+.qr img,.qr canvas{display:block;width:100%;height:auto}
+#qr{width:118px}
+.qrbox p{margin:0;font-weight:800;font-size:16px;line-height:1.3}
+.qrbox small{display:block;font-weight:600;opacity:.75;font-size:13px}
+.vtop{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:8px;font:clamp(18px,1.8vw,26px) 'Lilita One'}
+#qr2{width:clamp(90px,9vw,130px)}
+#phone{display:none;max-width:560px;margin:0 auto;padding:16px 16px 40px;width:100%}
+body.phone main,body.phone header p{display:none}
+body.phone #phone{display:block}
+#phone h2{font:clamp(26px,7vw,36px)/1.1 'Lilita One';margin:14px 0 6px;color:var(--ama)}
+#pq{font:clamp(24px,6.5vw,34px)/1.15 'Lilita One';margin:0 0 14px}
+#pst{font-weight:800;font-size:18px;background:#ffffff12;border-radius:16px;padding:14px 16px}
+#pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#pbtns button{min-height:58px;border-radius:16px;border:3px solid transparent;background:#ffffff1c;color:var(--ink);font:20px 'Lilita One';padding:8px;overflow-wrap:anywhere}
+#pbtns button.me{background:var(--ama);color:#2a0a14;border-color:#fff6e8}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.wheel{width:min(86vw,64vh)}}
+@media(prefers-reduced-motion:reduce){.flag,.bulb,.card,.ptr.flap{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="picado" id="picado" aria-hidden="true"></div>
+<header>
+  <h1>Ruleta de la posada</h1>
+  <p>Jala la palanca o aplasta el botón. Lo que salga, se cumple.</p>
+</header>
+
+<main>
+  <div class="stage">
+    <div class="wheel" id="wheel">
+      <div class="rim" id="rim"></div>
+      <canvas id="cv" aria-label="Ruleta de retos"></canvas>
+      <div class="hub">¡Salud!</div>
+      <svg class="ptr" id="ptr" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 78 4 22a26 26 0 1 1 52 0Z" fill="#fff6e8" stroke="#7a0f45" stroke-width="4"/><circle cx="30" cy="24" r="9" fill="#e5097f"/></svg>
+    </div>
+  </div>
+
+  <section class="console" aria-label="Controles">
+    <div class="machine">
+      <div>
+        <div class="pad"><button id="go" aria-label="Girar la ruleta">GIRAR</button></div>
+      </div>
+      <svg id="lever" viewBox="0 0 100 270" tabindex="0" role="button" aria-label="Jalar la palanca">
+        <defs>
+          <radialGradient id="kg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffb3ba"/><stop offset=".3" stop-color="#ff2a3d"/><stop offset="1" stop-color="#7a000f"/></radialGradient>
+          <linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#6d6d78"/><stop offset=".45" stop-color="#e6e6ee"/><stop offset="1" stop-color="#55555f"/></linearGradient>
+        </defs>
+        <rect x="26" y="108" width="48" height="64" rx="12" fill="#141418" stroke="#4a4a52" stroke-width="3"/>
+        <rect x="44" y="116" width="12" height="48" rx="6" fill="#000"/>
+        <line id="stick" x1="50" y1="140" x2="50" y2="40" stroke="url(#mg)" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="50" cy="140" r="9" fill="#9a9aa6"/>
+        <circle id="knob" cx="50" cy="40" r="22" fill="url(#kg)" stroke="#5a000b" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="stat">Han salido <b id="used">0</b> de <b id="total">0</b> retos</div>
+    <div class="row">
+      <button class="ghost" id="edit">Editar retos</button>
+      <button class="ghost" id="full">Pantalla completa</button>
+      <button class="ghost" id="snd" aria-pressed="true">Sonido: sí</button>
+    </div>
+    <div class="qrbox"><div class="qr" id="qr"></div><p>Escanea para votar desde tu cel<small id="qurl"></small><small id="net">Conectando con los celulares…</small></p></div>
+    <p class="hint">Espacio o Enter: girar · F: pantalla completa</p>
+  </section>
+</main>
+
+
+<div class="ov" id="res" role="dialog" aria-modal="true" aria-labelledby="rq">
+  <div class="card" id="card">
+    <div class="kick" id="rk"></div>
+    <div class="q" id="rq"></div>
+    <div class="secs" id="rs"></div>
+    <div id="vp" hidden><div class="vtop"><div class="qr" id="qr2"></div><span id="live">Voten desde el cel o toquen un nombre</span></div><div class="chips" id="chips"></div><p class="nonames" id="nonames" hidden>Agrega los nombres de todos en "Editar retos" para votar aquí.</p></div>
+    <div class="acts">
+      <button class="big" id="vbtn">Votar en la tele</button>
+      <button class="big" id="rev">Revelar al más votado</button>
+      <button class="big alt" id="undo">Deshacer voto</button>
+      <button class="big" id="cnt"></button>
+      <button class="big alt" id="nxt">Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov ed" id="ed" role="dialog" aria-modal="true" aria-labelledby="edh">
+  <div class="box">
+    <h2 id="edh">Retos de la ruleta</h2>
+    <small>Una línea por reto, con los segundos al final después de una barra: <b>Voten quién es el más pedo | 5</b></small>
+    <label for="players">Jugadores (un nombre por línea, para votar en la tele)</label>
+    <textarea id="players" spellcheck="false" style="min-height:22vh" placeholder="Carlos&#10;Ana&#10;..."></textarea>
+    <label for="votes">Votaciones</label>
+    <textarea id="votes" spellcheck="false"></textarea>
+    <label for="shots">Casillas de shot (segundos, separados por coma)</label>
+    <input id="shots" inputmode="numeric">
+    <label for="shotText">Texto de las casillas de shot</label>
+    <input id="shotText">
+    <div class="acts">
+      <button class="big" id="edSave">Guardar</button>
+      <button class="big alt" id="edCancel">Cancelar</button>
+      <button class="big alt" id="edReset">Volver a los originales</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="mqtt.min.js"></script>
+<script>
+{
+const DEF_VOTES=`Voten quién es el más pedo | 5
+Voten quién es el más sobrio | 8
+Voten quién es el más probable a poner el cuerno | 5
+Voten quién es el más probable a escribirle a su ex hoy | 8
+Voten quién es el más probable a llorar antes de las 12 | 5
+Voten quién es el más codo del grupo | 5
+Voten quién es el más celoso | 6
+Voten quién es el más mandilón | 8
+Voten quién es el más probable a revisarle el cel a su pareja | 6
+Voten quién es el más chismoso | 6
+Voten quién es el más dramático | 5
+Voten quién es el más mentiroso | 7
+Voten quién es el más coqueto | 6
+Voten quién es el que peor baila | 4
+Voten quién es el que peor maneja | 5
+Voten quién es el que peor cocina | 4
+Voten quién tiene más ex | 8
+Voten quién se tarda más en arreglarse | 4
+Voten quién ya debería irse a su casa | 10
+Voten quién es el más probable a vomitar hoy | 7
+Voten quién es el más probable a quedarse dormido en la posada | 5
+Voten quién es el más probable a pelearse borracho | 6
+Voten quién es el más probable a decir "ya no tomo" y seguir tomando | 6
+Voten quién es el más probable a decir "es la última" cinco veces | 6
+Voten quién es el más probable a irse sin despedirse | 4
+Voten quién es el más probable a ir al Oxxo y no regresar | 5
+Voten quién es el más probable a mandarle mensaje a su jefe borracho | 7
+Voten quién es el más probable a confesar algo que no debía hoy | 7
+Voten quién es el más probable a gastarse el aguinaldo esta semana | 6
+Voten quién es el más probable a casarse primero | 5
+Voten quién es el más probable a tener hijos primero | 5
+Voten quién es el más probable a ligar en una boda | 6
+Voten quién es el más probable a stalkear a su ex | 6
+Voten quién es el más probable a dejar en visto a todos | 4
+Voten quién es el más probable a mandar audios de 5 minutos | 3
+Voten quién es el más probable a cantar en el karaoke sin que nadie le pida | 4
+Voten quién es el más probable a perder el celular hoy | 5
+Voten quién es el más probable a romper algo hoy | 5
+Voten quién es el más probable a terminar dormido en el sillón ajeno | 5
+Voten quién es el más probable a hacer el oso esta noche | 6
+Voten quién es el más probable a que le pongan el cuerno | 5
+Voten quién es el más probable a llamarle a su mamá en la fiesta | 4
+Voten a la pareja más empalagosa (toman los dos) | 5
+Voten a la pareja que más se pelea (toman los dos) | 6
+Voten a la pareja que tiene el mando cambiado (toman los dos) | 5
+Voten quién es el más probable a llegar crudo al trabajo mañana | 7`;
+const DEF_SHOTS='3, 5, 10';
+const DEF_PLAYERS='Bone\nCota\nGael\nFaudoa\nAndy\nKobe\nMario\nEdu\nPeter\nCharly\nMaría Andrea\nSofía\nVale\nDani Fernández\nBarby';
+const DEF_SHOT_TEXT='Shot en parejas';
+const KEY='ruleta-posada-v1';
+const N=16;
+const COLORS=[['#e5097f','#ffffff'],['#ffc20e','#2a0a14'],['#00a396','#ffffff'],['#ff6b1a','#2a0a14'],['#7b3fe4','#ffffff'],['#2bb24c','#ffffff']];
+const SHOT_C=['#151018','#ffc20e'];
+const $=i=>document.getElementById(i);
+const mod=(a,b)=>((a%b)+b)%b;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.votes)return j}catch(e){}return{votes:DEF_VOTES,shots:DEF_SHOTS,shotText:DEF_SHOT_TEXT}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+function parseVotes(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*\|\s*(\d+)\s*s?\s*$/);return m?{q:m[1].trim(),s:Math.max(1,+m[2])}:{q:l,s:5}})}
+function parseShots(t){return String(t).split(/[,\s]+/).map(Number).filter(n=>n>0).slice(0,6)}
+function short(q){let t=q.replace(/\s*\(.*?\)\s*/g,' ').trim().replace(/^voten\s+(a\s+)?/i,'').replace(/^qui[eé]n\s+(es\s+)?/i,'').replace(/^(el|la)\s+m[aá]s\s+probable\s+(a|de|que|en)\s+/i,'');return t?t[0].toUpperCase()+t.slice(1):q}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let cfg=load(),votes=[],shots=[],slots=[],deck=[],used=new Set(),rot=0,spinning=false,mute=false;
+
+function nextVote(){
+  const onWheel=new Set(slots.filter(s=>s&&s.type==='vote').map(s=>s.q));
+  if(!deck.length){
+    let fresh=votes.filter(v=>!used.has(v.q)&&!onWheel.has(v.q));
+    if(!fresh.length){used.clear();fresh=votes.filter(v=>!onWheel.has(v.q))}
+    if(!fresh.length)fresh=votes.slice();
+    deck=shuffle(fresh.slice());
+  }
+  return deck.pop();
+}
+function build(){
+  votes=parseVotes(cfg.votes);shots=parseShots(cfg.shots);
+  if(!votes.length)votes=parseVotes(DEF_VOTES);
+  deck=[];slots=new Array(N).fill(null);
+  const pos=shots.map((_,k)=>Math.round(k*N/shots.length));
+  shots.forEach((s,k)=>slots[pos[k]]={type:'shot',s,c:SHOT_C});
+  let ci=0;
+  for(let i=0;i<N;i++)if(!slots[i]){const v=nextVote();slots[i]={type:'vote',q:v.q,s:v.s,c:COLORS[ci++%COLORS.length]}}
+  stats();draw();
+}
+function stats(){$('used').textContent=used.size;$('total').textContent=votes.length}
+
+/* dibujo */
+const cv=$('cv');
+function wrap(x,text,max){const w=text.split(' ');const out=[];let line='';for(const word of w){const t=line?line+' '+word:word;if(x.measureText(t).width>max&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+function draw(){
+  const s=cv.clientWidth;if(!s)return;const d=Math.min(2,devicePixelRatio||1);
+  cv.width=cv.height=Math.round(s*d);
+  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
+  const R=s/2,a=2*Math.PI/slots.length;x.translate(R,R);
+  slots.forEach((sl,i)=>{
+    const a0=-Math.PI/2+i*a;
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,R,a0,a0+a);x.closePath();
+    x.fillStyle=sl.c[0];x.fill();
+    x.strokeStyle='#fff6e8';x.lineWidth=Math.max(2,R*.01);x.stroke();
+    x.save();x.rotate(a0+a/2);x.fillStyle=sl.c[1];x.textAlign='right';x.textBaseline='middle';
+    const sec=sl.s+'s';let fs=R*.072;
+    x.font=`${fs*1.2}px "Lilita One"`;x.fillText(sec,R*.94,0);
+    const tw=x.measureText(sec).width,end=R*.94-tw-R*.05,max=end-R*.27;
+    const label=sl.type==='shot'?(cfg.shotText||DEF_SHOT_TEXT):short(sl.q);
+    let lines;
+    for(let k=0;k<5;k++){x.font=`${fs}px "Lilita One"`;lines=wrap(x,label,max);if(lines.length<=2&&lines.every(l=>x.measureText(l).width<=max))break;fs*=.88}
+    const lh=fs*1.04;
+    lines.forEach((ln,k)=>x.fillText(ln,end,(k-(lines.length-1)/2)*lh));
+    x.restore();
+  });
+}
+new ResizeObserver(draw).observe(cv);
+document.fonts?.ready.then(draw);
+
+/* decoración */
+const pc=['#e5097f','#ffc20e','#00a396','#ff6b1a','#7b3fe4','#2bb24c'];
+$('picado').innerHTML=Array.from({length:16},(_,i)=>`<div class="flag" style="--c:${pc[i%pc.length]}"></div>`).join('');
+$('rim').innerHTML=Array.from({length:28},(_,i)=>{const t=i/28*2*Math.PI;return`<span class="bulb" style="left:${50+46.6*Math.sin(t)}%;top:${50-46.6*Math.cos(t)}%"></span>`}).join('');
+
+/* audio */
+let ac;
+function audioInit(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{ac&&ac.resume()}catch(e){}}
+function tone(f,dur,type,v,when){if(!ac||mute)return;const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.03)}
+const sTick=()=>tone(1500,.03,'square',.045);
+const sClunk=()=>{tone(120,.16,'sawtooth',.14);tone(65,.28,'triangle',.25,.03)};
+const sWin=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'triangle',.14,k*.1));tone(1047,.7,'square',.06,.42);tone(1319,.7,'triangle',.1,.42)};
+const sBeep=()=>tone(880,.14,'square',.09);
+const sEnd=()=>{tone(1320,.8,'sawtooth',.09);tone(660,.8,'square',.06)};
+
+/* giro */
+const ptr=$('ptr'),wheel=$('wheel'),go=$('go');
+function idxAt(r){return Math.floor(mod(-r,360)/(360/slots.length))}
+function flap(){ptr.classList.remove('flap');void ptr.getBoundingClientRect();ptr.classList.add('flap')}
+function busy(){return spinning||$('res').classList.contains('on')||$('ed').classList.contains('on')}
+function spin(){
+  if(busy())return;audioInit();spinning=true;go.disabled=true;wheel.classList.add('chase');
+  const n=slots.length,seg=360/n,i=Math.floor(Math.random()*n),jit=(Math.random()-.5)*seg*.7;
+  const target=mod(-(i+.5)*seg-jit,360),start=rot;
+  const delta=mod(target-mod(start,360),360)+360*(reduce?1:6+Math.floor(Math.random()*3));
+  const dur=reduce?1200:6500+Math.random()*1500,t0=performance.now();let last=idxAt(start);
+  function f(now){
+    const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,4);rot=start+delta*e;
+    cv.style.transform=`rotate(${rot}deg)`;
+    const k=idxAt(rot);if(k!==last){last=k;sTick();flap()}
+    if(t<1)requestAnimationFrame(f);else{spinning=false;go.disabled=false;wheel.classList.remove('chase');setTimeout(()=>show(i),250)}
+  }
+  requestAnimationFrame(f);
+}
+
+/* palanca */
+const knob=$('knob'),stick=$('stick'),lever=$('lever');let lp=0,drag=null,anim=0;
+function setLever(p){lp=p;const y=40+p*200;knob.setAttribute('cy',y);stick.setAttribute('y2',y);knob.setAttribute('r',22+Math.sin(p*Math.PI)*5)}
+function animLever(to,ms,cb){cancelAnimationFrame(anim);const from=lp,t0=performance.now();const f=n=>{const t=Math.min(1,(n-t0)/ms),e=to>from?t*t:1-Math.pow(1-t,3);setLever(from+(to-from)*e);if(t<1)anim=requestAnimationFrame(f);else cb&&cb()};anim=requestAnimationFrame(f)}
+function pull(){if(busy())return;audioInit();animLever(1,260,()=>{sClunk();spin();animLever(0,700)})}
+lever.addEventListener('pointerdown',e=>{if(busy())return;audioInit();drag={y:e.clientY,p:lp,moved:false};lever.setPointerCapture(e.pointerId);e.preventDefault()});
+lever.addEventListener('pointermove',e=>{if(!drag)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>6)drag.moved=true;const p=Math.max(0,Math.min(1,drag.p+dy/(lever.clientHeight*.72)));setLever(p);if(p>=.92){drag=null;sClunk();spin();animLever(0,700)}});
+lever.addEventListener('pointerup',()=>{if(!drag)return;const m=drag.moved;drag=null;if(!m)pull();else animLever(0,400)});
+lever.addEventListener('pointercancel',()=>{drag=null;animLever(0,400)});
+
+go.addEventListener('click',()=>{audioInit();sClunk();spin()});
+
+/* resultado */
+const res=$('res'),card=$('card'),rk=$('rk'),rq=$('rq'),rs=$('rs'),cnt=$('cnt'),nxt=$('nxt');
+let cur=-1,phase='',timer=0;
+function show(i){
+  cur=i;const sl=slots[i];phase='ready';
+  card.style.setProperty('--c',sl.type==='shot'?'#ffc20e':sl.c[0]);
+  card.style.setProperty('--t',sl.type==='shot'?'#2a0a14':sl.c[1]);
+  rk.textContent=sl.type==='shot'?'¡Shot!':'¡A votar!';
+  rq.className='q';rq.textContent=sl.type==='shot'?(cfg.shotText||DEF_SHOT_TEXT):sl.q;
+  rs.style.display='';rs.textContent=sl.s+' segundos';
+  cnt.textContent='Empezar cuenta · '+sl.s+' s';
+  nxt.textContent='Siguiente';
+  tally={};hist=[];vp.hidden=true;
+  ui(sl.type==='vote'?['vbtn','cnt']:['cnt']);
+  res.classList.add('on');sWin();confetti();(sl.type==='vote'?$('vbtn'):cnt).focus();
+}
+const vp=$('vp'),chips=$('chips');let tally={},hist=[];
+function ui(show){['vbtn','rev','undo','cnt'].forEach(id=>$(id).style.display=show.includes(id)?'':'none')}
+function players(){return (cfg.players??DEF_PLAYERS).split('\n').map(t=>t.trim()).filter(Boolean)}
+function allVotes(){const t=Object.assign({},tally),ph=phoneVotes(),ps=players();let n=0;for(const k in ph)if(ps.includes(k)){t[k]=(t[k]||0)+ph[k];n+=ph[k]}return{t,n}}
+function renderChips(){
+  const ps=players(),{t:tot,n:pn}=allVotes(),max=Math.max(1,...Object.values(tot));
+  $('live').textContent=pn?pn+(pn===1?' voto':' votos')+' desde celulares':'Voten desde el cel o toquen un nombre';
+  $('nonames').hidden=ps.length>0;
+  if(chips.children.length!==ps.length){chips.textContent='';ps.forEach(n=>{const b=document.createElement('button');b.className='chip';b.type='button';b.append(document.createElement('i'),document.createElement('span'),document.createElement('b'));b.children[1].textContent=n;b.addEventListener('click',()=>{tally[n]=(tally[n]||0)+1;hist.push(n);sBeep();renderChips()});chips.append(b)})}
+  [...chips.children].forEach((b,k)=>{const v=tot[ps[k]]||0;b.children[2].textContent=v||'';b.style.setProperty('--w',(v/max*100)+'%')});
+}
+function startVote(){
+  if(phase!=='ready')return;phase='voting';chips.textContent='';rq.classList.add('sm');rs.style.display='none';vp.hidden=false;tvOpen(slots[cur].q,slots[cur].s);renderChips();ui(['rev','undo']);
+}
+function undo(){const n=hist.pop();if(n&&tally[n]){tally[n]--;renderChips()}}
+function reveal(){
+  if(phase!=='voting')return;const sl=slots[cur],e=Object.entries(allVotes().t).filter(x=>x[1]>0);
+  if(!e.length)return;const top=Math.max(...e.map(x=>x[1])),w=e.filter(x=>x[1]===top).map(x=>x[0]);
+  phase='ready';vp.hidden=true;rq.classList.remove('sm');
+  rk.textContent=w.length>1?'¡Empate! Toman todos estos':'El más votado';
+  rq.textContent=w.length>1?w.slice(0,-1).join(', ')+' y '+w[w.length-1]:w[0];
+  rs.style.display='';rs.textContent=top+(top===1?' voto':' votos')+' · '+sl.s+' segundos';
+  tvClose(rq.textContent);
+  ui(['cnt']);sWin();confetti();cnt.focus();
+}
+$('vbtn').addEventListener('click',startVote);$('rev').addEventListener('click',reveal);$('undo').addEventListener('click',undo);
+function count(){
+  if(phase!=='ready')return;phase='count';const sl=slots[cur];let n=sl.s;
+  rq.className='count';rs.style.display='none';ui([]);
+  const step=()=>{if(n>0){rq.textContent=n;sBeep();n--;timer=setTimeout(step,1000)}else{rq.className='q';rq.textContent='¡Salud!';sEnd();confetti();phase='done';nxt.focus()}};
+  step();
+}
+function close(){
+  clearTimeout(timer);res.classList.remove('on');if(roundId)tvClose();
+  const sl=slots[cur];
+  if(sl&&sl.type==='vote'){used.add(sl.q);const v=nextVote();slots[cur]={type:'vote',q:v.q,s:v.s,c:sl.c};stats();draw()}
+  phase='';go.focus();
+}
+cnt.addEventListener('click',count);
+nxt.addEventListener('click',close);
+
+/* confeti */
+const fx=$('fx'),fc=fx.getContext('2d');let parts=[],fxOn=false;
+function confetti(){
+  if(reduce)return;fx.width=innerWidth;fx.height=innerHeight;
+  for(let i=0;i<170;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*innerWidth*.5,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:-Math.random()*17-5,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,w:8+Math.random()*8,c:pc[i%pc.length],life:0});
+  if(!fxOn){fxOn=true;requestAnimationFrame(loop)}
+}
+function loop(){
+  fc.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.y<fx.height+40&&p.life<260);
+  for(const p of parts){p.life++;p.vy+=.42;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;fc.save();fc.translate(p.x,p.y);fc.rotate(p.r);fc.fillStyle=p.c;fc.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);fc.restore()}
+  if(parts.length)requestAnimationFrame(loop);else{fxOn=false;fc.clearRect(0,0,fx.width,fx.height)}
+}
+
+/* editor */
+const ed=$('ed');
+function openEd(){if(spinning)return;$('votes').value=cfg.votes;$('shots').value=cfg.shots;$('shotText').value=cfg.shotText||DEF_SHOT_TEXT;$('players').value=cfg.players??DEF_PLAYERS;ed.classList.add('on');$('players').focus()}
+function closeEd(){ed.classList.remove('on');$('edit').focus()}
+$('edit').addEventListener('click',openEd);
+$('edCancel').addEventListener('click',closeEd);
+$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim()};save();used.clear();build();closeEd()});
+$('edReset').addEventListener('click',()=>{$('votes').value=DEF_VOTES;$('shots').value=DEF_SHOTS;$('shotText').value=DEF_SHOT_TEXT});
+
+/* otros controles */
+function full(){const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('full').addEventListener('click',full);
+$('snd').addEventListener('click',e=>{mute=!mute;e.currentTarget.textContent='Sonido: '+(mute?'no':'sí');e.currentTarget.setAttribute('aria-pressed',String(!mute))});
+addEventListener('keydown',e=>{
+  if(isPhone)return;
+  if(ed.classList.contains('on')){if(e.key==='Escape')closeEd();return}
+  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key===' '||e.key==='Enter'){
+    e.preventDefault();
+    if(res.classList.contains('on')){if(phase==='ready')count();else if(phase==='done')close()}
+    else if(!spinning){go.classList.add('down');setTimeout(()=>go.classList.remove('down'),140);if(document.activeElement===lever)pull();else{audioInit();sClunk();spin()}}
+  }else if(e.key==='Escape'&&res.classList.contains('on')&&phase!=='count')close();
+  else if(e.key==='f'||e.key==='F')full();
+});
+
+/* votos desde el celular (MQTT público, sin cuentas) */
+const T='ruleta-posada-e48722fd5e3540a1';
+const VOTE_URL=new URL('votar.html',location.href).href;
+const isPhone=false;
+let roundId=null,byDev={},mq=null;
+function pubState(o){try{mq&&mq.publish(T+'/state',JSON.stringify(o),{retain:true,qos:1})}catch(e){}}
+function tvOpen(q,s){roundId=Date.now().toString(36);byDev={};pubState({k:'open',r:roundId,q,s,players:players().slice(0,60)})}
+function tvClose(res){pubState({k:'close',r:roundId,res:res||null});roundId=null}
+function phoneVotes(){const t={};for(const d in byDev){const p=byDev[d];t[p]=(t[p]||0)+1}return t}
+try{
+  mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'tv-'+Math.random().toString(36).slice(2,10),reconnectPeriod:2000,connectTimeout:8000});
+  mq.on('connect',()=>{$('net').textContent='Conectado: los votos del cel llegan aquí';mq.subscribe(T+'/vote',{qos:1});if(!roundId)pubState({k:'close',r:null,res:null})});
+  mq.on('offline',()=>{$('net').textContent='Reconectando con los celulares…'});
+  mq.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(x){return}
+    if(m&&m.k==='vote'&&roundId&&m.r===roundId&&typeof m.pick==='string'&&typeof m.d==='string'){byDev[m.d.slice(0,40)]=m.pick.slice(0,40);if(phase==='voting')renderChips()}});
+}catch(e){$('net').textContent='No se pudo conectar con los celulares'}
+$('qurl').textContent=VOTE_URL.replace(/^https?:\/\//,'');
+function makeQR(el,px){try{if(window.QRCode){el.textContent='';new QRCode(el,{text:VOTE_URL,width:px,height:px,colorDark:'#1a0a1c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}}catch(e){}}
+addEventListener('load',()=>{makeQR($('qr'),240);makeQR($('qr2'),240)});
+
+build();
+}
+</script>
+</body>
+</html>

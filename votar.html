@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vota · Ruleta de la posada</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1a0a1c;color:#fff6e8;font:17px/1.45 Nunito,system-ui,sans-serif;min-height:100vh}
+.picado{display:flex;gap:4px;height:54px;overflow:hidden;padding:0 4px}
+.flag{flex:1;margin-top:4px;background:var(--c);clip-path:polygon(0 0,100% 0,100% 80%,75% 100%,50% 80%,25% 100%,0 80%)}
+main{max-width:560px;margin:0 auto;padding:10px 16px 40px}
+h1{font:30px/1.1 'Lilita One',sans-serif;color:#ffc20e;margin:8px 0 12px;text-shadow:0 3px 0 #8a0a4a}
+#q{font:clamp(24px,7vw,34px)/1.15 'Lilita One',sans-serif;margin:0 0 12px}
+#st{font-weight:800;background:#ffffff14;border-radius:16px;padding:14px 16px}
+#res{font:clamp(30px,9vw,46px)/1.1 'Lilita One',sans-serif;color:#ffc20e;margin:14px 0 0}
+#b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+#b button{min-height:60px;border-radius:16px;border:3px solid transparent;background:#ffffff1f;color:#fff6e8;font:20px 'Lilita One',sans-serif;padding:8px;overflow-wrap:anywhere;cursor:pointer}
+#b button.me{background:#ffc20e;color:#2a0a14;border-color:#fff6e8}
+#b button:focus-visible{outline:3px solid #ffc20e;outline-offset:3px}
+</style>
+<script src="mqtt.min.js"></script>
+</head>
+<body>
+<div class="picado" aria-hidden="true"><div class="flag" style="--c:#e5097f"></div><div class="flag" style="--c:#ffc20e"></div><div class="flag" style="--c:#00a396"></div><div class="flag" style="--c:#ff6b1a"></div><div class="flag" style="--c:#7b3fe4"></div><div class="flag" style="--c:#2bb24c"></div><div class="flag" style="--c:#e5097f"></div><div class="flag" style="--c:#ffc20e"></div></div>
+<main aria-live="polite">
+  <h1>Vota desde tu cel</h1>
+  <p id="q"></p>
+  <div id="st">Conectando con la ruleta…</div>
+  <div id="res"></div>
+  <div id="b"></div>
+</main>
+<script>
+{
+const T='ruleta-posada-e48722fd5e3540a1';
+const $=i=>document.getElementById(i);
+let dev='';try{dev=localStorage.getItem('rp-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('rp-dev',dev)}}catch(e){dev=Math.random().toString(36).slice(2,12)}
+let cur=null,last=null,pick=null,built=null,live=false;
+function render(){
+  const st=$('st'),q=$('q'),b=$('b'),res=$('res');
+  if(!cur){b.textContent='';built=null;q.textContent='';
+    res.textContent=last?'El más votado: '+last:'';
+    st.textContent=live?'Esperando la siguiente votación…':'Conectando con la ruleta…';return}
+  res.textContent='';q.textContent=String(cur.q||'').slice(0,200);
+  if(built!==cur.r){built=cur.r;b.textContent='';(Array.isArray(cur.players)?cur.players:[]).slice(0,60).forEach(n=>{n=String(n).slice(0,40);const x=document.createElement('button');x.type='button';x.textContent=n;x.addEventListener('click',()=>vote(n));b.append(x)})}
+  [...b.children].forEach(x=>x.classList.toggle('me',x.textContent===pick));
+  st.textContent=pick?'Votaste por '+pick+'. Puedes cambiarlo hasta que lo revelen.':'Toca a quien votas:';
+}
+let mq=null;
+function vote(n){if(!cur)return;pick=n;try{sessionStorage.setItem('rp-'+cur.r,n)}catch(e){}render();
+  try{mq.publish(T+'/vote',JSON.stringify({k:'vote',r:cur.r,pick:n,d:dev}),{qos:1})}catch(e){$('st').textContent='No se mandó tu voto. Toca otra vez.'}}
+function handle(m){
+  if(!m||typeof m!=='object')return;
+  if(m.k==='open'&&typeof m.r==='string'){if(!cur||cur.r!==m.r){cur=m;last=null;try{pick=sessionStorage.getItem('rp-'+m.r)}catch(e){pick=null}}}
+  else if(m.k==='close'){cur=null;pick=null;last=typeof m.res==='string'?m.res.slice(0,120):null}
+}
+try{
+  mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'v-'+dev+'-'+Math.random().toString(36).slice(2,6),reconnectPeriod:2000,connectTimeout:8000});
+  mq.on('connect',()=>{live=true;mq.subscribe(T+'/state',{qos:1});render()});
+  mq.on('offline',()=>{live=false;if(!cur)$('st').textContent='Reconectando…'});
+  mq.on('message',(tp,buf)=>{try{handle(JSON.parse(buf.toString()))}catch(x){}render()});
+}catch(e){$('st').textContent='No se pudo conectar. Revisa tu internet y recarga.'}
+}
+</script>
+</body>
+</html>
