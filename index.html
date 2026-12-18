@@ -174,7 +174,7 @@ body.phone #phone{display:block}
       <button class="big" id="vbtn">Votar en la tele</button>
       <button class="big" id="rev">Revelar al más votado</button>
       <button class="big alt" id="undo">Deshacer voto</button>
-      <button class="big" id="cnt"></button>
+      <button class="big" id="cnt" hidden></button>
       <button class="big alt" id="nxt">Siguiente</button>
     </div>
   </div>
@@ -378,7 +378,7 @@ function show(i){
   rk.textContent=sl.type==='shot'?'¡Shot!':'¡A votar!';
   rq.className='q';rq.textContent=sl.type==='shot'?(cfg.shotText||DEF_SHOT_TEXT):sl.q;
   rs.style.display='';rs.textContent=sl.s+' segundos';
-  cnt.textContent='Empezar cuenta · '+sl.s+' s';
+  
   nxt.textContent='Siguiente';
   tally={};hist=[];vp.hidden=true;
   ui(sl.type==='vote'?['vbtn']:[]);
