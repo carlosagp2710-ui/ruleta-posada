@@ -78,6 +78,10 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px)
 .chip:active{transform:scale(.97)}
 .vt{display:inline-grid;place-items:center;min-width:2.2em;height:2.2em;border-radius:50%;background:#fff6e8;color:#2a0a14;font:clamp(30px,3.4vw,52px) 'Lilita One'}
 .vt.hot{background:#ff2a3d;color:#fff}
+.pair{margin:.4em auto 0;display:grid;gap:.1em;justify-items:center}
+.pair small{font:clamp(20px,2.2vw,32px) 'Lilita One';opacity:.85}
+.pair span{display:inline-block;background:#00000038;border-radius:24px;padding:.15em .7em;font:clamp(40px,6vw,96px)/1.05 'Lilita One'}
+.pair.land span{background:#fff6e8;color:#c4001a;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .nonames{font-weight:800;margin:14px 0 0}
 .acts{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:clamp(18px,3vw,36px)}
 .big{border:0;border-radius:999px;padding:.45em 1.2em;font:clamp(22px,2.4vw,34px) 'Lilita One';min-height:56px;background:#fff6e8;color:#2a0a14;box-shadow:0 6px 0 #0005}
@@ -169,6 +173,7 @@ body.phone #phone{display:block}
     <div class="kick" id="rk"></div>
     <div class="q" id="rq"></div>
     <div class="secs" id="rs"></div>
+    <div class="pair" id="pair" hidden><small>Les toca a</small><span id="pairn"></span></div>
     <div id="vp" hidden><div class="vtop"><div class="qr" id="qr2"></div><span id="vt" class="vt">40</span><span id="live">Voten desde el cel o toquen un nombre</span></div><div class="chips" id="chips"></div><p class="nonames" id="nonames" hidden>Agrega los nombres de todos en "Editar retos" para votar aquí.</p></div>
     <div class="acts">
       <button class="big" id="vbtn">Votar en la tele</button>
@@ -186,6 +191,8 @@ body.phone #phone{display:block}
     <small>Una línea por reto, con los segundos al final después de una barra: <b>Voten quién es el más pedo | 5</b></small>
     <label for="players">Jugadores (un nombre por línea, para votar en la tele)</label>
     <textarea id="players" spellcheck="false" style="min-height:22vh" placeholder="Carlos&#10;Ana&#10;..."></textarea>
+    <label for="couples">Parejas (una por línea, para los shots y la copa pistón)</label>
+    <textarea id="couples" spellcheck="false" style="min-height:18vh"></textarea>
     <label for="votes">Votaciones</label>
     <textarea id="votes" spellcheck="false"></textarea>
     <label for="shots">Casillas de shot (segundos, separados por coma)</label>
@@ -252,6 +259,7 @@ Voten a la pareja que más se pelea (toman los dos) | 6
 Voten a la pareja que tiene el mando cambiado (toman los dos) | 5
 Voten quién es el más probable a llegar crudo al trabajo mañana | 7`;
 const DEF_SHOTS='3, 5, 10';
+const DEF_COUPLES='Charly y su pareja\nGael y Vale\nBoone y Barby\nAndy y Sofía\nKobe y María Andrea\nCota y Gea\nKun y su pareja\nMario y Dani Fernández\nFaudoa e Itza\nPeter y Vale Trevizo';
 const DEF_PLAYERS='Bone\nCota\nGael\nFaudoa\nAndy\nKobe\nMario\nEdu\nPeter\nCharly\nMaría Andrea\nSofía\nVale\nDani Fernández\nBarby';
 const DEF_SHOT_TEXT='Shot en parejas';
 const KEY='ruleta-posada-v1';
@@ -338,6 +346,10 @@ const sClunk=()=>{tone(120,.16,'sawtooth',.14);tone(65,.28,'triangle',.25,.03)};
 const sWin=()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.2,'triangle',.14,k*.1));tone(1047,.7,'square',.06,.42);tone(1319,.7,'triangle',.1,.42)};
 const sBeep=()=>tone(880,.14,'square',.09);
 const sEnd=()=>{tone(1320,.8,'sawtooth',.09);tone(660,.8,'square',.06)};
+let noiseBuf=null;
+function noise(when,dur,v,type,freq){if(!ac||mute)return;if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const t=ac.currentTime+when,src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;f.type=type;f.frequency.value=freq;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+dur+.05)}
+function sDrum(sec){for(let t=0;t<sec;t+=.045){const v=.12+.35*(t/sec);noise(t,.05,v,'bandpass',260);tone(90,.05,'triangle',v*.6,t)}noise(sec,.25,.9,'lowpass',400);tone(60,.4,'sine',.5,sec);noise(sec+.05,1.6,.35,'highpass',4000)}
 
 /* giro */
 const ptr=$('ptr'),wheel=$('wheel'),go=$('go');
@@ -385,8 +397,21 @@ function show(i){
   nxt.textContent='Siguiente';
   tally={};hist=[];vp.hidden=true;
   ui(sl.type==='vote'?['vbtn']:[]);
-  res.classList.add('on');sWin();confetti();
-  if(sl.type==='vote')$('vbtn').focus();else{phase='done';nxt.focus()}
+  res.classList.add('on');if(sl.type==='vote'){sWin();confetti()}else sClunk();
+  $('pair').hidden=true;
+  if(sl.type==='vote')$('vbtn').focus();else drawPair();
+}
+let pairDeck=[];
+function couples(){return (cfg.couples??DEF_COUPLES).split('\n').map(t=>t.trim()).filter(Boolean)}
+function drawPair(){
+  const cs=couples();if(!cs.length){phase='done';nxt.focus();return}
+  if(!pairDeck.length)pairDeck=shuffle(cs.slice());const win=pairDeck.pop();
+  phase='drum';ui([]);nxt.style.display='none';const box=$('pair'),nm=$('pairn');box.hidden=false;box.classList.remove('land');
+  const total=reduce?600:3200,t0=performance.now();let last=0,k=Math.floor(Math.random()*cs.length);
+  setTimeout(()=>sDrum(total/1000),250);
+  const step=now=>{const el=now-t0;if(el>=total){nm.textContent=win;box.classList.add('land');phase='done';nxt.style.display='';confetti();nxt.focus();return}
+    const gap=60+260*Math.pow(el/total,2);if(now-last>=gap){last=now;k=(k+1)%cs.length;nm.textContent=cs[k]}requestAnimationFrame(step)};
+  requestAnimationFrame(step);
 }
 const VOTE_SECS=40;let vtimer=0;
 const vp=$('vp'),chips=$('chips');let tally={},hist=[];
@@ -425,7 +450,7 @@ function count(){
   step();
 }
 function close(){
-  clearTimeout(timer);clearInterval(vtimer);res.classList.remove('on');if(roundId)tvClose();
+  clearTimeout(timer);clearInterval(vtimer);res.classList.remove('on');$('pair').hidden=true;nxt.style.display='';if(roundId)tvClose();
   const sl=slots[cur];
   if(sl&&sl.type==='vote'){used.add(sl.q);const v=nextVote();slots[cur]={type:'vote',q:v.q,s:v.s,c:sl.c};stats();draw()}
   phase='';go.focus();
@@ -449,11 +474,11 @@ function loop(){
 
 /* editor */
 const ed=$('ed');
-function openEd(){if(spinning)return;$('votes').value=cfg.votes;$('shots').value=cfg.shots;$('shotText').value=cfg.shotText||DEF_SHOT_TEXT;$('players').value=cfg.players??DEF_PLAYERS;ed.classList.add('on');$('players').focus()}
+function openEd(){if(spinning)return;$('votes').value=cfg.votes;$('shots').value=cfg.shots;$('shotText').value=cfg.shotText||DEF_SHOT_TEXT;$('players').value=cfg.players??DEF_PLAYERS;$('couples').value=cfg.couples??DEF_COUPLES;ed.classList.add('on');$('players').focus()}
 function closeEd(){ed.classList.remove('on');$('edit').focus()}
 $('edit').addEventListener('click',openEd);
 $('edCancel').addEventListener('click',closeEd);
-$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim()};save();used.clear();build();closeEd()});
+$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim(),couples:$('couples').value.trim()};save();used.clear();build();closeEd()});
 $('edReset').addEventListener('click',()=>{$('votes').value=DEF_VOTES;$('shots').value=DEF_SHOTS;$('shotText').value=DEF_SHOT_TEXT});
 
 /* otros controles */
