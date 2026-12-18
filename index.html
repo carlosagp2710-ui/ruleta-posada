@@ -381,9 +381,9 @@ function show(i){
   cnt.textContent='Empezar cuenta · '+sl.s+' s';
   nxt.textContent='Siguiente';
   tally={};hist=[];vp.hidden=true;
-  ui([]);
+  ui(sl.type==='vote'?['vbtn']:[]);
   res.classList.add('on');sWin();confetti();
-  if(sl.type==='vote')startVote();else{phase='done';nxt.focus()}
+  if(sl.type==='vote')$('vbtn').focus();else{phase='done';nxt.focus()}
 }
 const VOTE_SECS=10;let vtimer=0;
 const vp=$('vp'),chips=$('chips');let tally={},hist=[];
@@ -463,7 +463,7 @@ addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key===' '||e.key==='Enter'){
     e.preventDefault();
-    if(res.classList.contains('on')){if(phase==='done')close()}
+    if(res.classList.contains('on')){if(phase==='ready')startVote();else if(phase==='done')close()}
     else if(!spinning){go.classList.add('down');setTimeout(()=>go.classList.remove('down'),140);if(document.activeElement===lever)pull();else{audioInit();sClunk();spin()}}
   }else if(e.key==='Escape'&&res.classList.contains('on'))close();
   else if(e.key==='f'||e.key==='F')full();
