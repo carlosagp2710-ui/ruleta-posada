@@ -257,6 +257,8 @@ const DEF_SHOT_TEXT='Shot en parejas';
 const KEY='ruleta-posada-v1';
 const N=16;
 const COLORS=[['#e5097f','#ffffff'],['#ffc20e','#2a0a14'],['#00a396','#ffffff'],['#ff6b1a','#2a0a14'],['#7b3fe4','#ffffff'],['#2bb24c','#ffffff']];
+const RULES=[{q:'Acábate la copa pistón con tu pareja',label:'Copa pistón con tu pareja'}];
+const RULE_C=['#fff6e8','#c4001a'];
 const SHOT_C=['#151018','#ffc20e'];
 const $=i=>document.getElementById(i);
 const mod=(a,b)=>((a%b)+b)%b;
@@ -287,6 +289,7 @@ function build(){
   deck=[];slots=new Array(N).fill(null);
   const pos=shots.map((_,k)=>Math.round(k*N/shots.length));
   shots.forEach((s,k)=>slots[pos[k]]={type:'shot',s,c:SHOT_C});
+  RULES.forEach(rl=>{let p=Math.round(N/2)+ (N%2);while(slots[p%N])p++;slots[p%N]={type:'rule',q:rl.q,label:rl.label,s:0,c:RULE_C}});
   let ci=0;
   for(let i=0;i<N;i++)if(!slots[i]){const v=nextVote();slots[i]={type:'vote',q:v.q,s:v.s,c:COLORS[ci++%COLORS.length]}}
   stats();draw();
@@ -307,10 +310,10 @@ function draw(){
     x.fillStyle=sl.c[0];x.fill();
     x.strokeStyle='#fff6e8';x.lineWidth=Math.max(2,R*.01);x.stroke();
     x.save();x.rotate(a0+a/2);x.fillStyle=sl.c[1];x.textAlign='right';x.textBaseline='middle';
-    const sec=sl.s+'s';let fs=R*.072;
+    const sec=sl.s?sl.s+'s':'';let fs=R*.072;
     x.font=`${fs*1.2}px "Lilita One"`;x.fillText(sec,R*.94,0);
     const tw=x.measureText(sec).width,end=R*.94-tw-R*.05,max=end-R*.27;
-    const label=sl.type==='shot'?(cfg.shotText||DEF_SHOT_TEXT):short(sl.q);
+    const label=sl.type==='rule'?sl.label:sl.type==='shot'?(cfg.shotText||DEF_SHOT_TEXT):short(sl.q);
     let lines;
     for(let k=0;k<5;k++){x.font=`${fs}px "Lilita One"`;lines=wrap(x,label,max);if(lines.length<=2&&lines.every(l=>x.measureText(l).width<=max))break;fs*=.88}
     const lh=fs*1.04;
@@ -375,9 +378,9 @@ function show(i){
   cur=i;const sl=slots[i];phase='ready';
   card.style.setProperty('--c',sl.type==='shot'?'#ffc20e':sl.c[0]);
   card.style.setProperty('--t',sl.type==='shot'?'#2a0a14':sl.c[1]);
-  rk.textContent=sl.type==='shot'?'¡Shot!':'¡A votar!';
+  rk.textContent=sl.type==='rule'?'¡Reto!':sl.type==='shot'?'¡Shot!':'¡A votar!';
   rq.className='q';rq.textContent=sl.type==='shot'?(cfg.shotText||DEF_SHOT_TEXT):sl.q;
-  rs.style.display='';rs.textContent=sl.s+' segundos';
+  rs.style.display=sl.s?'':'none';rs.textContent=sl.s+' segundos';
   
   nxt.textContent='Siguiente';
   tally={};hist=[];vp.hidden=true;
