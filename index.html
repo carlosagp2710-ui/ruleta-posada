@@ -502,10 +502,10 @@ function makeQR(el,px){try{if(window.QRCode){el.textContent='';new QRCode(el,{te
 addEventListener('load',()=>{makeQR($('qr'),240);makeQR($('qr2'),240)});
 
 /* fotos de fondo: flotan de abajo hacia arriba */
-{const F=shuffle(Array.from({length:14},(_,i)=>'fotos/f'+String(i+1).padStart(2,'0')+'.jpg'));
- const lanes=F.length;
- $('bg').innerHTML=F.map((src,i)=>{const d=34+Math.random()*16,left=(i/lanes)*100+(Math.random()*4-2),w=9+Math.random()*5;
-   return `<div class="ph" style="left:${left.toFixed(1)}%;--w:${w.toFixed(1)}vw;--d:${d.toFixed(1)}s;--dl:-${(Math.random()*d).toFixed(1)}s;--r:${(Math.random()*16-8).toFixed(1)}deg"><img src="${src}" alt="" loading="lazy"></div>`}).join('');}
+{const F=shuffle(Array.from({length:26},(_,i)=>'fotos/f'+String(i+1).padStart(2,'0')+'.jpg'));
+ const lanes=Math.ceil(F.length/2),L=Array.from({length:lanes},()=>({d:34+Math.random()*16,o:Math.random()}));
+ $('bg').innerHTML=F.map((src,i)=>{const ln=i%lanes,k=Math.floor(i/lanes),d=L[ln].d,left=(ln/lanes)*100+(Math.random()*3-1.5),w=9+Math.random()*5,dl=((L[ln].o+k/2)%1)*d;
+   return `<div class="ph" style="left:${left.toFixed(1)}%;--w:${w.toFixed(1)}vw;--d:${d.toFixed(1)}s;--dl:-${dl.toFixed(1)}s;--r:${(Math.random()*16-8).toFixed(1)}deg"><img src="${src}" alt="" loading="lazy"></div>`}).join('');}
 
 build();showTurn();
 }
