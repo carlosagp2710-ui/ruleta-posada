@@ -219,50 +219,21 @@ body.phone #phone{display:block}
 {
 const DEF_VOTES=`Voten quién es el más pedo | 5
 Voten quién es el más sobrio | 8
-Voten quién es el más probable a poner el cuerno | 5
-Voten quién es el más probable a escribirle a su ex hoy | 8
-Voten quién es el más probable a llorar antes de las 12 | 5
 Voten quién es el más codo del grupo | 5
-Voten quién es el más celoso | 6
-Voten quién es el más mandilón | 8
-Voten quién es el más probable a revisarle el cel a su pareja | 6
-Voten quién es el más chismoso | 6
-Voten quién es el más dramático | 5
-Voten quién es el más mentiroso | 7
-Voten quién es el más coqueto | 6
-Voten quién es el que peor baila | 4
-Voten quién es el que peor maneja | 5
-Voten quién es el que peor cocina | 4
-Voten quién tiene más ex | 8
-Voten quién se tarda más en arreglarse | 4
-Voten quién ya debería irse a su casa | 10
 Voten quién es el más probable a vomitar hoy | 7
-Voten quién es el más probable a quedarse dormido en la posada | 5
-Voten quién es el más probable a pelearse borracho | 6
-Voten quién es el más probable a decir "ya no tomo" y seguir tomando | 6
-Voten quién es el más probable a decir "es la última" cinco veces | 6
-Voten quién es el más probable a irse sin despedirse | 4
-Voten quién es el más probable a ir al Oxxo y no regresar | 5
-Voten quién es el más probable a mandarle mensaje a su jefe borracho | 7
-Voten quién es el más probable a confesar algo que no debía hoy | 7
-Voten quién es el más probable a gastarse el aguinaldo esta semana | 6
-Voten quién es el más probable a casarse primero | 5
-Voten quién es el más probable a tener hijos primero | 5
-Voten quién es el más probable a ligar en una boda | 6
-Voten quién es el más probable a stalkear a su ex | 6
 Voten quién es el más probable a dejar en visto a todos | 4
-Voten quién es el más probable a mandar audios de 5 minutos | 3
-Voten quién es el más probable a cantar en el karaoke sin que nadie le pida | 4
-Voten quién es el más probable a perder el celular hoy | 5
+Voten al más probable a tener un hijo ya | 5
+Voten quién se va a casar primero | 3
+Voten quién es el más probable a decir "ya no tomo" y seguir tomando | 3
+Voten al más probable a acabar en un hospital por la peda | 5
+Voten quién es el más probable a pelearse borracho | 4
+Voten quién es el que peor maneja | 5
 Voten quién es el más probable a romper algo hoy | 5
-Voten quién es el más probable a terminar dormido en el sillón ajeno | 5
-Voten quién es el más probable a hacer el oso esta noche | 6
-Voten quién es el más probable a que le pongan el cuerno | 5
-Voten quién es el más probable a llamarle a su mamá en la fiesta | 4
-Voten a la pareja más empalagosa (toman los dos) | 5
-Voten a la pareja que más se pelea (toman los dos) | 6
-Voten a la pareja que tiene el mando cambiado (toman los dos) | 5
-Voten quién es el más probable a llegar crudo al trabajo mañana | 7`;
+Voten quién es el más probable a que ponga el cuerno | 5
+Quién es el todas mías | 5
+Quién es el todos míos | 5
+Quién es el más mamón | 5
+Quién es el papá del grupo | 5`;
 const DEF_SHOTS='3, 5, 10';
 const DEF_COUPLES='Charly y su pareja\nGael y Vale\nBoone y Barby\nAndy y Sofía\nKobe y María Andrea\nCota y Gea\nKun y su pareja\nMario y Dani Fernández\nFaudoa e Itza\nPeter y Vale Trevizo';
 const DEF_PLAYERS='Bone\nCota\nGael\nFaudoa\nAndy\nKobe\nMario\nEdu\nPeter\nCharly\nMaría Andrea\nSofía\nVale\nDani Fernández\nBarby';
@@ -277,11 +248,11 @@ const $=i=>document.getElementById(i);
 const mod=(a,b)=>((a%b)+b)%b;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.votes)return j}catch(e){}return{votes:DEF_VOTES,shots:DEF_SHOTS,shotText:DEF_SHOT_TEXT}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.votes){if(j.vv!==2){j.votes=DEF_VOTES;j.vv=2}return j}}catch(e){}return{votes:DEF_VOTES,shots:DEF_SHOTS,shotText:DEF_SHOT_TEXT,vv:2}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
 function parseVotes(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*\|\s*(\d+)\s*s?\s*$/);return m?{q:m[1].trim(),s:Math.max(1,+m[2])}:{q:l,s:5}})}
 function parseShots(t){return String(t).split(/[,\s]+/).map(Number).filter(n=>n>0).slice(0,6)}
-function short(q){let t=q.replace(/\s*\(.*?\)\s*/g,' ').trim().replace(/^voten\s+(a\s+)?/i,'').replace(/^qui[eé]n\s+(es\s+)?/i,'').replace(/^(el|la)\s+m[aá]s\s+probable\s+(a|de|que|en)\s+/i,'');return t?t[0].toUpperCase()+t.slice(1):q}
+function short(q){let t=q.replace(/\s*\(.*?\)\s*/g,' ').trim().replace(/^voten\s+(a\s+)?/i,'').replace(/^qui[eé]n\s+(es\s+)?/i,'').replace(/^(al|el|la)\s+m[aá]s\s+probable\s+(a|de|que|en)\s+/i,'');return t?t[0].toUpperCase()+t.slice(1):q}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 let cfg=load(),votes=[],shots=[],slots=[],deck=[],used=new Set(),rot=0,spinning=false,mute=false;
@@ -478,7 +449,7 @@ function openEd(){if(spinning)return;$('votes').value=cfg.votes;$('shots').value
 function closeEd(){ed.classList.remove('on');$('edit').focus()}
 $('edit').addEventListener('click',openEd);
 $('edCancel').addEventListener('click',closeEd);
-$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim(),couples:$('couples').value.trim()};save();used.clear();build();showTurn();closeEd()});
+$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim(),couples:$('couples').value.trim(),vv:2};save();used.clear();build();showTurn();closeEd()});
 $('edReset').addEventListener('click',()=>{$('votes').value=DEF_VOTES;$('shots').value=DEF_SHOTS;$('shotText').value=DEF_SHOT_TEXT});
 
 /* otros controles */
