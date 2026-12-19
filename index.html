@@ -13,11 +13,10 @@
 html,body{min-height:100%}
 html{background:radial-gradient(circle at 38% 58%,#3d0f35 0,#1a0a1c 62%) fixed,var(--bg)}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-#bg img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;opacity:0;transition:opacity 2s ease}
-#bg img.on{opacity:.22;animation:kb 9s linear forwards}
-#bg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 38% 58%,#1a0a1c55,#1a0a1ccc 75%)}
-@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translate(-2%,-1%)}}
-@media(prefers-reduced-motion:reduce){#bg img.on{animation:none}}
+#bg .ph{position:absolute;top:100%;width:var(--w);background:#fff6e8;padding:6px 6px 18px;border-radius:6px;box-shadow:0 10px 24px #0009;opacity:.5;animation:up var(--d) linear infinite;animation-delay:var(--dl)}
+#bg .ph img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:3px}
+@keyframes up{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(calc(-100vh - 130%)) rotate(calc(var(--r) * -1))}}
+@media(prefers-reduced-motion:reduce){#bg .ph{animation-duration:200s}}
 body{margin:0;background:transparent;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
 button{font:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible,input:focus-visible,svg:focus-visible{outline:4px solid var(--ama);outline-offset:4px}
@@ -141,7 +140,7 @@ body.phone #phone{display:block}
 </style>
 </head>
 <body>
-<div id="bg" aria-hidden="true"><img alt=""><img alt=""></div>
+<div id="bg" aria-hidden="true"></div>
 <div class="picado" id="picado" aria-hidden="true"></div>
 <header>
   <h1>STABULUM</h1>
@@ -502,11 +501,11 @@ $('qurl').textContent=VOTE_URL.replace(/^https?:\/\//,'');
 function makeQR(el,px){try{if(window.QRCode){el.textContent='';new QRCode(el,{text:VOTE_URL,width:px,height:px,colorDark:'#1a0a1c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}}catch(e){}}
 addEventListener('load',()=>{makeQR($('qr'),240);makeQR($('qr2'),240)});
 
-/* fotos de fondo */
-{const F=Array.from({length:14},(_,i)=>'fotos/f'+String(i+1).padStart(2,'0')+'.jpg');shuffle(F);
- const L=[...document.querySelectorAll('#bg img')];let k=0,a=0;
- const next=()=>{const im=L[a],src=F[k%F.length];k++;im.onload=()=>{L.forEach(x=>x!==im&&x.classList.remove('on'));im.classList.remove('on');void im.offsetWidth;im.classList.add('on')};im.src=src;a=1-a};
- next();setInterval(next,7000);}
+/* fotos de fondo: flotan de abajo hacia arriba */
+{const F=shuffle(Array.from({length:14},(_,i)=>'fotos/f'+String(i+1).padStart(2,'0')+'.jpg'));
+ const lanes=F.length;
+ $('bg').innerHTML=F.map((src,i)=>{const d=34+Math.random()*16,left=(i/lanes)*100+(Math.random()*4-2),w=9+Math.random()*5;
+   return `<div class="ph" style="left:${left.toFixed(1)}%;--w:${w.toFixed(1)}vw;--d:${d.toFixed(1)}s;--dl:-${(Math.random()*d).toFixed(1)}s;--r:${(Math.random()*16-8).toFixed(1)}deg"><img src="${src}" alt="" loading="lazy"></div>`}).join('');}
 
 build();showTurn();
 }
