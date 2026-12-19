@@ -241,7 +241,7 @@ const DEF_SHOT_TEXT='Shot en parejas';
 const KEY='ruleta-posada-v1';
 const N=16;
 const COLORS=[['#e5097f','#ffffff'],['#ffc20e','#2a0a14'],['#00a396','#ffffff'],['#ff6b1a','#2a0a14'],['#7b3fe4','#ffffff'],['#2bb24c','#ffffff']];
-const RULES=[{q:'Acábate la copa pistón con tu pareja',label:'Copa pistón con tu pareja'}];
+const RULES=[{q:'Acábate la copa pistón con tu pareja',label:'Copa pistón con tu pareja'},{q:'Reparte 10 segundos de shot a 1 pareja',label:'Reparte shots',s:10,c:['#c4001a','#fff6e8']},{q:'Reparte 10 segundos de shot a 1 pareja',label:'Reparte shots',s:10,c:['#c4001a','#fff6e8']}];
 const RULE_C=['#fff6e8','#c4001a'];
 const SHOT_C=['#151018','#ffc20e'];
 const $=i=>document.getElementById(i);
@@ -273,7 +273,7 @@ function build(){
   deck=[];slots=new Array(N).fill(null);
   const pos=shots.map((_,k)=>Math.round(k*N/shots.length));
   shots.forEach((s,k)=>slots[pos[k]]={type:'shot',s,c:SHOT_C});
-  RULES.forEach(rl=>{let p=Math.round(N/2)+ (N%2);while(slots[p%N])p++;slots[p%N]={type:'rule',q:rl.q,label:rl.label,s:0,c:RULE_C}});
+  RULES.forEach((rl,i)=>{let p=Math.round(N/2)+Math.round(i*N/RULES.length);while(slots[p%N])p++;slots[p%N]={type:'rule',q:rl.q,label:rl.label,s:rl.s||0,c:rl.c||RULE_C}});
   let ci=0;
   for(let i=0;i<N;i++)if(!slots[i]){const v=nextVote();slots[i]={type:'vote',q:v.q,s:v.s,c:COLORS[ci++%COLORS.length]}}
   stats();draw();
