@@ -492,11 +492,28 @@ function tvClose(res){pubState({k:'close',r:roundId,res:res||null});roundId=null
 function phoneVotes(){const t={};for(const d in byDev){const p=byDev[d];t[p]=(t[p]||0)+1}return t}
 try{
   mq=mqtt.connect('wss://broker.hivemq.com:8884/mqtt',{clientId:'tv-'+Math.random().toString(36).slice(2,10),reconnectPeriod:2000,connectTimeout:8000});
-  mq.on('connect',()=>{$('net').textContent='Conectado: los votos del cel llegan aquí';mq.subscribe(T+'/vote',{qos:1});if(!roundId)pubState({k:'close',r:null,res:null})});
+  mq.on('connect',()=>{$('net').textContent='Conectado: los votos del cel llegan aquí';mq.subscribe(T+'/vote',{qos:1});mq.subscribe(T+'/ctl',{qos:1});lastTv='';if(!roundId)pubState({k:'close',r:null,res:null})});
   mq.on('offline',()=>{$('net').textContent='Reconectando con los celulares…'});
   mq.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(x){return}
+    if(tp===T+'/ctl'){remote(m);return}
     if(m&&m.k==='vote'&&roundId&&m.r===roundId&&typeof m.pick==='string'&&typeof m.d==='string'){byDev[m.d.slice(0,40)]=m.pick.slice(0,40);if(phase==='voting')renderChips()}});
 }catch(e){$('net').textContent='No se pudo conectar con los celulares'}
+/* control remoto desde un celular (control.html) */
+let lastTv='',lastCmd='';
+function remote(m){if(!m||typeof m.c!=='string'||m.id===lastCmd)return;lastCmd=m.id;audioInit();
+  if($('ed').classList.contains('on'))return;
+  const open=res.classList.contains('on');
+  if(m.c==='spin'){if(!open&&!spinning){sClunk();spin()}}
+  else if(m.c==='vote'){if(open&&phase==='ready')startVote()}
+  else if(m.c==='next'){if(open){if(phase==='voting')reveal();else close()}}
+  else if(m.c==='tprev'){if(!open)setTurn(turn-1)}
+  else if(m.c==='tnext'){if(!open)setTurn(turn+1)}
+  pubTv()}
+function pubTv(){if(!mq||!mq.connected)return;const open=res.classList.contains('on'),sl=slots[cur];
+  const o={spinning,open,phase:open?phase:'',type:open&&sl?sl.type:'',k:open?rk.textContent:'',q:open?rq.textContent:'',turn:curCouple()||'todos',left:phase==='voting'?$('vt').textContent:''};
+  const j=JSON.stringify(o);if(j===lastTv)return;lastTv=j;try{mq.publish(T+'/tv',j,{retain:true,qos:0})}catch(e){}}
+setInterval(pubTv,400);
+addEventListener('pointerdown',audioInit);
 $('qurl').textContent=VOTE_URL.replace(/^https?:\/\//,'');
 function makeQR(el,px){try{if(window.QRCode){el.textContent='';new QRCode(el,{text:VOTE_URL,width:px,height:px,colorDark:'#1a0a1c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}}catch(e){}}
 addEventListener('load',()=>{makeQR($('qr'),240);makeQR($('qr2'),240)});
