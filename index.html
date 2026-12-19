@@ -241,8 +241,8 @@ Quién es el todos míos | 5
 Quién es el más mamón | 5
 Quién es el papá del grupo | 5`;
 const DEF_SHOTS='3, 5, 10';
-const DEF_COUPLES='Charly y su pareja\nGael y Vale\nBoone y Barby\nAndy y Sofía\nKobe y María Andrea\nCota y Gea\nKun y su pareja\nMario y Dani Fernández\nFaudoa e Itza\nPeter y Vale Trevizo';
-const DEF_PLAYERS='Bone\nCota\nGael\nFaudoa\nAndy\nKobe\nMario\nEdu\nPeter\nCharly\nMaría Andrea\nSofía\nVale\nDani Fernández\nBarby';
+const DEF_COUPLES='Charly\nGael y Vale\nBoone y Barby\nAndy y Sofía\nKobe y María Andrea\nCota y Gea\nKun\nMario y Dani Fernández\nFaudoa e Itza\nPeter y Vale Trevizo';
+const DEF_PLAYERS='Charly\nGael\nVale\nBoone\nBarby\nAndy\nSofía\nKobe\nMaría Andrea\nCota\nGea\nKun\nMario\nDani Fernández\nFaudoa\nItza\nPeter\nVale Trevizo';
 const DEF_SHOT_TEXT='Shot en parejas';
 const KEY='ruleta-posada-v1';
 const N=16;
@@ -254,7 +254,7 @@ const $=i=>document.getElementById(i);
 const mod=(a,b)=>((a%b)+b)%b;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.votes){if(j.vv!==2){j.votes=DEF_VOTES;j.vv=2}return j}}catch(e){}return{votes:DEF_VOTES,shots:DEF_SHOTS,shotText:DEF_SHOT_TEXT,vv:2}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.votes){if(j.vv!==2){j.votes=DEF_VOTES;j.vv=2}if(j.pv!==2){delete j.players;delete j.couples;j.pv=2}return j}}catch(e){}return{votes:DEF_VOTES,shots:DEF_SHOTS,shotText:DEF_SHOT_TEXT,vv:2,pv:2}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
 function parseVotes(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*\|\s*(\d+)\s*s?\s*$/);return m?{q:m[1].trim(),s:Math.max(1,+m[2])}:{q:l,s:5}})}
 function parseShots(t){return String(t).split(/[,\s]+/).map(Number).filter(n=>n>0).slice(0,6)}
@@ -455,7 +455,7 @@ function openEd(){if(spinning)return;$('votes').value=cfg.votes;$('shots').value
 function closeEd(){ed.classList.remove('on');$('edit').focus()}
 $('edit').addEventListener('click',openEd);
 $('edCancel').addEventListener('click',closeEd);
-$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim(),couples:$('couples').value.trim(),vv:2};save();used.clear();build();showTurn();closeEd()});
+$('edSave').addEventListener('click',()=>{cfg={votes:$('votes').value.trim()||DEF_VOTES,shots:$('shots').value,shotText:$('shotText').value.trim()||DEF_SHOT_TEXT,players:$('players').value.trim(),couples:$('couples').value.trim(),vv:2,pv:2};save();used.clear();build();showTurn();closeEd()});
 $('edReset').addEventListener('click',()=>{$('votes').value=DEF_VOTES;$('shots').value=DEF_SHOTS;$('shotText').value=DEF_SHOT_TEXT});
 
 /* otros controles */
